@@ -158,7 +158,9 @@ jobs:
           path: in
       - name: Concat + narration + music bed
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          # refresh the index first: a stale one 404s on superseded mesa debs (run 44818148052)
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && break; sleep 15; done
+          command -v ffmpeg
           ls in/xo-chunk-*/chunk-*.mp4 | sort > list.txt
           sed "s/^/file '/;s/$/'/" list.txt > concat.txt
           ffmpeg -v error -f concat -safe 0 -i concat.txt -c copy video.mp4
